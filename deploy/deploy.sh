@@ -77,8 +77,10 @@ log "installing into $APP_DIR (preserving asmr_data.json and server.log)"
 if command -v rsync >/dev/null 2>&1; then
     # --checksum compares content, not size+mtime (a VERSION bump like 1.0.0 ->
     # 1.0.1 has the same size and could otherwise be skipped)
-    # --exclude also protects these from --delete on the receiving side
-    rsync -a --checksum --delete --exclude 'asmr_data.json' --exclude 'server.log' \
+    # --exclude also protects these from --delete on the receiving side:
+    # local data, logs and the venv (not part of the zip) must survive deploys
+    rsync -a --checksum --delete \
+        --exclude 'asmr_data.json' --exclude 'server.log' --exclude 'venv/' --exclude '.venv/' \
         "$TMP_DIR/extracted/asmr-collection/" "$APP_DIR/"
 else
     # fallback: plain copy, never deletes anything; the zip does not contain
