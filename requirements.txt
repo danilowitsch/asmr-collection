@@ -5,6 +5,9 @@ flask>=2.0.0
 flask-cors>=3.0.0
 beautifulsoup4>=4.0.0
 requests>=2.0.0
+# production WSGI server (pure Python, works on armhf/Raspberry Pi):
+#   waitress-serve --listen=0.0.0.0:8000 server:app
+waitress>=2.0.0
 
 # Optional: playwright (Cloudflare-protected scraping, e.g. Patreon raw-proxy).
 # No armhf wheels exist, so it cannot be installed on a Raspberry Pi 3 (32-bit);

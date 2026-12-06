@@ -7,7 +7,9 @@ Type=simple
 User=daniel
 Group=daniel
 WorkingDirectory=/opt/asmr-collection
-ExecStart=/usr/bin/python3 server.py
+# production WSGI server (no Werkzeug dev-server warning); for local
+# development keep using: python3 server.py
+ExecStart=/opt/asmr-collection/venv/bin/waitress-serve --listen=0.0.0.0:8000 --threads=4 server:app
 Restart=always
 RestartSec=5
 Environment=PYTHONUNBUFFERED=1
