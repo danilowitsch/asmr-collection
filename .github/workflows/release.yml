@@ -1,0 +1,41 @@
+name: Release
+
+# Cutting a release = pushing a version tag, e.g.:
+#   git tag v1.0.1 && git push origin v1.0.1
+# The workflow packages the tagged commit as a zip (git archive respects
+# .gitattributes export-ignore, so .github, logs and asmr_data.json are
+# excluded) and attaches it to a GitHub release. The Raspberry Pi deploy
+# script picks it up via releases/latest/download/asmr-collection.zip.
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    name: Build zip package and create release
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build zip package
+        run: |
+          mkdir -p dist
+          git archive --format=zip --prefix=asmr-collection/ -o dist/asmr-collection.zip HEAD
+          echo "Package contents:"
+          unzip -l dist/asmr-collection.zip
+
+      - name: Create GitHub release with the zip attached
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/asmr-collection.zip \
+            --title "Release $GITHUB_REF_NAME" \
+            --notes "Automated package of $GITHUB_REF_NAME. Deploy target: Raspberry Pi (see deploy/README.md). Install with deploy/deploy.sh."

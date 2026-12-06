@@ -1,0 +1,3 @@
+# Check for a new asmr-collection release every 15 minutes.
+# Install with: crontab -e   (then paste the line below)
+*/15 * * * * APP_DIR=/opt/asmr-collection /opt/asmr-collection/deploy/deploy.sh >> "$HOME/asmr-deploy.log" 2>&1

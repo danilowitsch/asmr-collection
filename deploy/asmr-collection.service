@@ -1,0 +1,16 @@
+[Unit]
+Description=ASMR Video Collection server (Flask proxy + static app)
+After=network.target
+
+[Service]
+Type=simple
+User=daniel
+Group=daniel
+WorkingDirectory=/opt/asmr-collection
+ExecStart=/usr/bin/python3 server.py
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

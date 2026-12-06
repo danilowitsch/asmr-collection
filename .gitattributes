@@ -1,0 +1,6 @@
+# Never ship these in release packages (git archive respects export-ignore)
+.github export-ignore
+__pycache__ export-ignore
+*.pyc export-ignore
+server.log export-ignore
+asmr_data.json export-ignore
