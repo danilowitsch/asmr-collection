@@ -22,7 +22,9 @@ Within one cron interval the Pi picks it up automatically.
 ## One-time setup on the Raspberry Pi
 
 ```bash
-# 1. System packages
+# 1. System packages - optional! deploy.sh falls back to python3 (urllib/zipfile)
+#    and cp when curl/unzip/rsync are missing, so on a minimal/broken-apt Pi
+#    you can skip this step entirely. If apt works, install them anyway:
 sudo apt update && sudo apt install -y python3-pip python3-venv unzip rsync curl
 
 # 2. Install the app into /opt/asmr-collection (initial install = download the latest zip)

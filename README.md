@@ -261,6 +261,18 @@ python scripts/validate_data.py asmr_data.json
 node --check scripts/app.js
 ```
 
+## Deployment (Raspberry Pi)
+
+Push a version tag to publish a deployable zip:
+
+```bash
+echo "1.0.1" > VERSION
+git add VERSION && git commit -m "Bump version to 1.0.1"
+git tag v1.0.1 && git push origin master v1.0.1
+```
+
+The `Release` workflow (`.github/workflows/release.yml`) builds `asmr-collection.zip` via `git archive` (`.gitattributes` keeps `.github`, logs and the untracked `asmr_data.json` out of the package) and attaches it to the GitHub release. On the Pi, a cron job runs `deploy/deploy.sh`, which compares the installed `VERSION` with the one on GitHub master and only then downloads `releases/latest/download/asmr-collection.zip`, installs it (preserving the local data file) and restarts the server via systemd. See [deploy/README.md](deploy/README.md) for the full Pi setup.
+
 ## License
 
 This project is free to use for personal purposes. Feel free to customize it for your own ASMR video collection!
