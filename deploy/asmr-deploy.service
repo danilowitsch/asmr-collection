@@ -1,0 +1,11 @@
+[Unit]
+Description=ASMR Video Collection one-shot deploy (triggered by release notify or cron)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=daniel
+Group=daniel
+WorkingDirectory=/opt/asmr-collection
+ExecStart=/opt/asmr-collection/deploy/deploy.sh

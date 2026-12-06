@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Git post-push hook: after pushing a version tag, notify the Pi over LAN.
+# Install from the repo root:
+#   cp deploy/git-hooks/post-push .git/hooks/post-push && chmod +x .git/hooks/post-push
+# Config lives in ~/.asmr-pi-notify.env (PI_NOTIFY_URL, PI_NOTIFY_TOKEN).
+# Never lets GitHub reach the Pi - the push goes dev machine -> Pi only.
+exec "$PWD/deploy/notify-pi.sh"

@@ -39,3 +39,8 @@ jobs:
           gh release create "$GITHUB_REF_NAME" dist/asmr-collection.zip \
             --title "Release $GITHUB_REF_NAME" \
             --notes "Automated package of $GITHUB_REF_NAME. Deploy target: Raspberry Pi (see deploy/README.md). Install with deploy/deploy.sh."
+
+      # NOTE: no notify from GitHub to the Pi on purpose - the Pi must not be
+      # reachable from the internet. The dev machine sends the deploy notify
+      # over LAN after pushing the tag (deploy/notify-pi.sh as post-push hook);
+      # the Pi's cron job is the fallback.

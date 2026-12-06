@@ -3,3 +3,4 @@ asmr_data.json
 __pycache__/
 server.log
 .DS_Store
+deploy/notify.env
