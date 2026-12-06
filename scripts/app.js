@@ -493,8 +493,11 @@ class VideoDatabase {
             const serverData = await this.server.loadFromServer();
             if (serverData && serverData.videos && serverData.videos.length > 0) {
                 console.log('VideoDatabase.load() - Loading from server');
-                // Merge server data (prefer server as source of truth)
+                // Server is source of truth. Clear the store first: add() throws
+                // a ConstraintError for ids that already exist in IndexedDB,
+                // which previously aborted load() and left the UI empty.
                 this.videos = serverData.videos;
+                await this.db.clear();
                 for (const video of this.videos) {
                     await this.db.add(video);
                 }
