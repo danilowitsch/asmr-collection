@@ -35,9 +35,12 @@ curl -fsSL -o asmr-collection.zip \
 sudo unzip -q -o asmr-collection.zip -d /tmp/asmr-initial
 sudo cp -r /tmp/asmr-initial/asmr-collection/. /opt/asmr-collection/
 
-# 3. Python dependencies (use a venv if you prefer)
+# 3. Python dependencies (venv)
 cd /opt/asmr-collection
-sudo pip install -r requirements.txt   # add --break-system-packages on Raspberry Pi OS 12+ if needed
+python3 -m venv venv
+venv/bin/pip install -r requirements.txt
+# NOTE: do NOT install requirements-optional.txt (playwright) on a 32-bit Pi -
+# it has no armhf wheels. The server runs fine without it.
 
 # 4. Run the server as a systemd service
 sudo cp deploy/asmr-collection.service /etc/systemd/system/

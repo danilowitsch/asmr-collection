@@ -1,0 +1,8 @@
+# Optional dependencies - NOT available on every platform.
+# playwright ships no armhf wheels, so this file is for x86_64/aarch64 only
+# (dev machines, Pi 4/5 in 64-bit mode). The server degrades gracefully
+# without it: Playwright-based scraping falls back to plain requests.
+#
+# Install with: pip install -r requirements-optional.txt
+
+playwright>=1.40.0
