@@ -25,13 +25,40 @@ SERVICE_NAME="${SERVICE_NAME:-asmr-collection}"
 
 log() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*"; }
 
+# fetch URL to stdout - curl if present, python3 as fallback (no apt needed)
+fetch() {
+    if command -v curl >/dev/null 2>&1; then
+        curl -fsSL "$1"
+    else
+        python3 -c 'import sys, urllib.request; sys.stdout.write(urllib.request.urlopen(sys.argv[1]).read().decode())' "$1"
+    fi
+}
+
+# download URL to file
+download() {
+    if command -v curl >/dev/null 2>&1; then
+        curl -fsSL "$1" -o "$2"
+    else
+        python3 -c 'import sys, urllib.request; urllib.request.urlretrieve(sys.argv[1], sys.argv[2])' "$1" "$2"
+    fi
+}
+
+# extract zip - unzip if present, python3 zipfile as fallback
+unpack() {
+    if command -v unzip >/dev/null 2>&1; then
+        unzip -q -o "$1" -d "$2"
+    else
+        python3 -m zipfile -e "$1" "$2/"
+    fi
+}
+
 if [ ! -f "$APP_DIR/VERSION" ]; then
     log "ERROR: $APP_DIR/VERSION not found - install the app first (see deploy/README.md)"
     exit 1
 fi
 
 LOCAL_VERSION="$(tr -d '[:space:]' < "$APP_DIR/VERSION")"
-REMOTE_VERSION="$(curl -fsSL "$REMOTE_VERSION_URL" | tr -d '[:space:]')"
+REMOTE_VERSION="$(fetch "$REMOTE_VERSION_URL" | tr -d '[:space:]')"
 log "installed version: ${LOCAL_VERSION:-<none>}, remote version: $REMOTE_VERSION"
 
 if [ "$LOCAL_VERSION" = "$REMOTE_VERSION" ]; then
@@ -43,8 +70,8 @@ TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
 log "downloading $LATEST_ZIP_URL"
-curl -fsSL "$LATEST_ZIP_URL" -o "$TMP_DIR/asmr-collection.zip"
-unzip -q -o "$TMP_DIR/asmr-collection.zip" -d "$TMP_DIR/extracted"
+download "$LATEST_ZIP_URL" "$TMP_DIR/asmr-collection.zip"
+unpack "$TMP_DIR/asmr-collection.zip" "$TMP_DIR/extracted"
 
 log "installing into $APP_DIR (preserving asmr_data.json and server.log)"
 if command -v rsync >/dev/null 2>&1; then
