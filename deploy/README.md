@@ -42,11 +42,12 @@ venv/bin/pip install -r requirements.txt
 # NOTE: do NOT install requirements-optional.txt (playwright) on a 32-bit Pi -
 # it has no armhf wheels. The server runs fine without it.
 
-# 4. Run the server as a systemd service
+# 4. Run the server as a systemd service (waitress WSGI server, no dev-server warning)
 sudo cp deploy/asmr-collection.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now asmr-collection
 sudo systemctl status asmr-collection   # should be active (running), http://<pi-ip>:8000
+# local development on a desktop still works with: python3 server.py
 
 # 5. Scheduler: check for updates every 15 minutes
 crontab -e   # paste the line from deploy/crontab.example

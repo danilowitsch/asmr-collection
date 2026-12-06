@@ -93,10 +93,15 @@ if command -v systemctl >/dev/null 2>&1 && systemctl cat "$SERVICE_NAME" >/dev/n
     systemctl restart "$SERVICE_NAME"
 else
     log "no systemd unit '$SERVICE_NAME' found - restarting the server process directly"
+    pkill -f 'waitress-serve.*server:app' 2>/dev/null || true
     pkill -f 'python3 server.py' 2>/dev/null || true
     sleep 1
     cd "$APP_DIR"
-    nohup python3 server.py >> server.log 2>&1 &
+    if [ -x "$APP_DIR/venv/bin/waitress-serve" ]; then
+        nohup "$APP_DIR/venv/bin/waitress-serve" --listen=0.0.0.0:8000 --threads=4 server:app >> server.log 2>&1 &
+    else
+        nohup python3 server.py >> server.log 2>&1 &
+    fi
     log "server started (pid $!)"
 fi
 
