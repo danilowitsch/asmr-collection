@@ -33,6 +33,8 @@ For **full metadata fetching** (thumbnails from any site including reedtv.com), 
 ```bash
 # First install dependencies (one time)
 pip install flask flask-cors beautifulsoup4 requests
+# Optional, x86_64/aarch64 only (no armhf wheels, e.g. Raspberry Pi 3):
+pip install -r requirements-optional.txt   # playwright for Cloudflare-protected sites
 
 # Then run the server
 python3 server.py
