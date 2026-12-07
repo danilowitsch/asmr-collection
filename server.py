@@ -32,6 +32,14 @@ except ImportError:
     # app/logger are defined below, so use print here to keep the module importable
     print("Warning: Playwright not available. Patreon scraping may fail with 403 errors.")
 
+# cloudscraper: pure-python Cloudflare bypass, works on 32-bit ARM (Raspberry Pi 3)
+# where playwright has no wheels. Used as fallback when playwright is missing.
+try:
+    import cloudscraper
+    CLOUDSCRAPER_AVAILABLE = True
+except ImportError:
+    CLOUDSCRAPER_AVAILABLE = False
+
 app = Flask(__name__)
 CORS(app)  # Allow all origins for development
 
@@ -187,6 +195,32 @@ def fetch_with_playwright(url, headers=None, timeout=30000):
         raise
 
 
+def fetch_page(url, headers=None, timeout=15):
+    """
+    Fetch a (possibly Cloudflare-protected) page and return its HTML/text.
+    Fallback chain: playwright (real browser, needs x86_64/aarch64) ->
+    cloudscraper (pure python, works on armhf) -> plain requests.
+    """
+    if PLAYWRIGHT_AVAILABLE:
+        try:
+            return fetch_with_playwright(url, headers=headers, timeout=30000)
+        except Exception as e:
+            app.logger.warning(f"Playwright fetch failed for {url}, trying cloudscraper: {e}")
+    if CLOUDSCRAPER_AVAILABLE:
+        try:
+            scraper = cloudscraper.create_scraper()
+            if headers:
+                scraper.headers.update(headers)
+            resp = scraper.get(url, timeout=timeout)
+            resp.raise_for_status()
+            return resp.text
+        except Exception as e:
+            app.logger.warning(f"cloudscraper failed for {url}, falling back to requests: {e}")
+    response = requests.get(url, headers=headers, timeout=timeout)
+    response.raise_for_status()
+    return response.text
+
+
 # User-Agent to avoid blocking
 USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
 
@@ -320,15 +354,9 @@ def raw_proxy():
                 else:
                     headers['Cookie'] = f'{cookie_name}={cookie_value}'
         
-        # For Patreon and Boosty URLs, use Playwright to handle dynamic content
+        # For Patreon and Boosty URLs, use the fetch fallback chain (playwright/cloudscraper/requests)
         if 'patreon.com' in parsed.netloc or 'boosty.to' in parsed.netloc:
-            try:
-                content = fetch_with_playwright(url, headers=headers, timeout=30000)
-            except RuntimeError as e:
-                app.logger.warning(f"Playwright not available for {parsed.netloc} URL, falling back to requests: {e}")
-                response = requests.get(url, headers=headers, timeout=15)
-                response.raise_for_status()
-                content = response.content if response.ok else response.text
+            content = fetch_page(url, headers=headers, timeout=15)
         else:
             # For non-Patreon/Boosty URLs, use regular requests (faster)
             response = requests.get(url, headers=headers, timeout=15)
@@ -436,15 +464,9 @@ def proxy():
         if patreon_session:
             headers['Cookie'] = f'session_id={patreon_session}'
         
-        # For Patreon URLs, use Playwright to handle Cloudflare
+        # For Patreon URLs, use the fetch fallback chain (playwright/cloudscraper/requests)
         if 'patreon.com' in parsed.netloc:
-            try:
-                html_content = fetch_with_playwright(url, headers=headers, timeout=30000)
-            except RuntimeError as e:
-                app.logger.warning(f"Playwright not available for Patreon URL, falling back to requests: {e}")
-                response = requests.get(url, headers=headers, timeout=10)
-                response.raise_for_status()
-                html_content = response.text
+            html_content = fetch_page(url, headers=headers, timeout=10)
         else:
             response = requests.get(url, headers=headers, timeout=10)
             response.raise_for_status()
@@ -539,15 +561,8 @@ def patreon_post_iframe():
             'Cookie': f'session_id={patreon_session}'
         }
         
-        # Fetch the post HTML using Playwright to handle Cloudflare
-        try:
-            html_content = fetch_with_playwright(url, headers=headers, timeout=30000)
-        except RuntimeError as e:
-            # Fall back to requests if Playwright is not available
-            app.logger.warning(f"Playwright not available, falling back to requests: {e}")
-            response = requests.get(url, headers=headers, timeout=15)
-            response.raise_for_status()
-            html_content = response.text
+        # Fetch the post HTML via the fallback chain (playwright/cloudscraper/requests)
+        html_content = fetch_page(url, headers=headers, timeout=15)
         
         # Parse HTML for iframe tags and video links
         soup = BeautifulSoup(html_content, 'html.parser')

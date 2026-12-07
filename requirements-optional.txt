@@ -1,7 +1,8 @@
 # Optional dependencies - NOT available on every platform.
 # playwright ships no armhf wheels, so this file is for x86_64/aarch64 only
-# (dev machines, Pi 4/5 in 64-bit mode). The server degrades gracefully
-# without it: Playwright-based scraping falls back to plain requests.
+# (dev machines, or a Pi 3/4/5 running the 64-bit Raspberry Pi OS).
+# On 32-bit Raspberry Pi OS use cloudscraper instead (already in
+# requirements.txt): the server falls back playwright -> cloudscraper -> requests.
 #
 # Install with: pip install -r requirements-optional.txt
 
