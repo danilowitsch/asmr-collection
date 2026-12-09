@@ -776,6 +776,9 @@ def patreon_post_iframe():
         for script in soup.find_all('script'):
             try:
                 content = script.string or str(script)
+                # JSON-embedded URLs escape slashes/ampersands (https:\/\/...\u0026...);
+                # unescape so the URL regex below can match them
+                content = content.replace('\\/', '/').replace('\\u0026', '&').replace('\\U0026', '&')
                 for platform in video_platforms:
                     if platform in content.lower():
                         # Extract all URLs from the script
