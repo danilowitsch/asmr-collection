@@ -1,0 +1,38 @@
+name: Docker image
+
+# On every version tag (vX.Y.Z) build a multi-arch image (amd64 for TrueNAS,
+# arm64 for a 64-bit Raspberry Pi 4 with Docker) and push it to ghcr.io.
+# The Pi/TrueNAS then just pulls the new tag.
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and push to ghcr.io
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Login to ghcr.io
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build and push (linux/amd64 + linux/arm64)
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          docker buildx create --use
+          docker buildx build --platform linux/amd64,linux/arm64 \
+            --build-arg INSTALL_PLAYWRIGHT=true \
+            -t "ghcr.io/${{ github.repository }}:${TAG}" \
+            -t "ghcr.io/${{ github.repository }}:latest" \
+            --push .
+          echo "pushed ghcr.io/${{ github.repository }}:${TAG} and :latest"

@@ -1,0 +1,17 @@
+# Local test of the production image:
+#   docker compose up --build
+# Then open http://localhost:8000
+services:
+  asmr-collection:
+    build:
+      context: .
+      args:
+        # set to "false" for a lean image (cloudscraper fallback, no browser)
+        INSTALL_PLAYWRIGHT: "true"
+    image: asmr-collection:local
+    ports:
+      - "8000:8000"
+    volumes:
+      # the data file lives outside the container and survives redeploys
+      - ./asmr_data.json:/app/asmr_data.json
+    restart: unless-stopped

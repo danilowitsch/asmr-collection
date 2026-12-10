@@ -1,0 +1,13 @@
+.git
+.github
+deploy
+asmr_data.json
+server.log
+backups
+venv
+__pycache__
+*.pyc
+.DS_Store
+*.har
+*.md
+!README.md
